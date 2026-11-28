@@ -129,12 +129,15 @@ local yank_path = function(to_expand)
   vim.fn.setreg('+', filepath) -- write to clippoard
 end
 
-vim.keymap.set('n', '<leader>yp', function()
+vim.keymap.set('n', '<leader>yf', function()
   yank_path '%:t'
 end, { desc = 'Yank: Copy current file name to clipboard' })
-vim.keymap.set('n', '<leader>yP', function()
+vim.keymap.set('n', '<leader>yp', function()
   yank_path '%'
-end, { desc = 'Yank: Copy current file path to clipboard' })
+end, { desc = 'Yank: Copy current file path (relative) to clipboard' })
+vim.keymap.set('n', '<leader>yP', function()
+  yank_path '%:p'
+end, { desc = 'Yank: Copy current file absolute path to clipboard' })
 
 -- snippets to insert as code
 vim.keymap.set('n', '<leader>ipm', 'A  # type: ignore[]', { desc = 'Insert Python: mypy ignore' })
