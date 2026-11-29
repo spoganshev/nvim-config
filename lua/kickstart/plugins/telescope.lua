@@ -67,9 +67,9 @@ return {
           -- },
         },
         pickers = {
-          find_files = { layout_strategy = 'vertical' },
-          live_grep = { layout_strategy = 'vertical' },
-          grep_string = { layout_strategy = 'vertical' },
+          find_files = { layout_strategy = 'vertical', prompt_title = "Find Files: ^start end$ 'exact !not" },
+          live_grep = { layout_strategy = 'vertical', prompt_prefix = 'rg> ' },
+          grep_string = { layout_strategy = 'vertical', prompt_prefix = 'rg> ' },
         },
         extensions = {
           ['ui-select'] = {
@@ -91,7 +91,7 @@ return {
       pcall(require('telescope').load_extension, 'live_grep_args')
 
       local live_grep = function(opts)
-        require('telescope').extensions.live_grep_args.live_grep_args(vim.tbl_extend('force', { layout_strategy = 'vertical' }, opts or {}))
+        require('telescope').extensions.live_grep_args.live_grep_args(vim.tbl_extend('force', { layout_strategy = 'vertical', prompt_prefix = 'rg> ', prompt_title = 'Live Grep: "pat" -g "*.py" -t py -F' }, opts or {}))
       end
       _G.telescope_live_grep = live_grep
 
@@ -132,7 +132,7 @@ return {
           table.insert(args, '--glob')
           table.insert(args, '!**/' .. dir .. '/**')
         end
-        live_grep(vim.tbl_extend('force', { additional_args = args, prompt_title = 'Live Grep (hidden)' }, opts))
+        live_grep(vim.tbl_extend('force', { additional_args = args, prompt_title = 'Live Grep (hidden): "pat" -g "!dir/**"' }, opts))
       end
       _G.telescope_grep_hidden = grep_hidden
       vim.keymap.set('n', '<leader>sG', function()
@@ -158,7 +158,7 @@ return {
       vim.keymap.set('n', '<leader>s/', function()
         live_grep {
           grep_open_files = true,
-          prompt_title = 'Live Grep in Open Files',
+          prompt_title = 'Live Grep in Open Files: "pat" -g glob',
         }
       end, { desc = '[S]earch [/] in Open Files' })
 

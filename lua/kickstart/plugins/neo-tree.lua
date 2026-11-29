@@ -35,11 +35,11 @@ return {
       commands = {
         grep_in_dir = function(state)
           local dir = node_dir(state)
-          _G.telescope_live_grep { search_dirs = { dir }, prompt_title = 'Live Grep: ' .. vim.fn.fnamemodify(dir, ':~') }
+          _G.telescope_live_grep { search_dirs = { dir }, prompt_title = 'Live Grep: ' .. vim.fn.fnamemodify(dir, ':~') .. '  "pat" -g glob' }
         end,
         grep_hidden_in_dir = function(state)
           local dir = node_dir(state)
-          _G.telescope_grep_hidden { search_dirs = { dir }, prompt_title = 'Live Grep (hidden): ' .. vim.fn.fnamemodify(dir, ':~') }
+          _G.telescope_grep_hidden { search_dirs = { dir }, prompt_title = 'Live Grep (hidden): ' .. vim.fn.fnamemodify(dir, ':~') .. '  "pat" -g glob' }
         end,
       },
     }
