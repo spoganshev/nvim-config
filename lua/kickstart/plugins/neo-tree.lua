@@ -35,7 +35,7 @@ return {
       commands = {
         grep_in_dir = function(state)
           local dir = node_dir(state)
-          require('telescope.builtin').live_grep { search_dirs = { dir }, prompt_title = 'Live Grep: ' .. vim.fn.fnamemodify(dir, ':~') }
+          _G.telescope_live_grep { search_dirs = { dir }, prompt_title = 'Live Grep: ' .. vim.fn.fnamemodify(dir, ':~') }
         end,
         grep_hidden_in_dir = function(state)
           local dir = node_dir(state)

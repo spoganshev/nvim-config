@@ -29,6 +29,7 @@ return {
       -- Useful for getting pretty icons, but requires a Nerd Font.
       { 'nvim-tree/nvim-web-devicons', enabled = vim.g.have_nerd_font },
       { 'nvim-telescope/telescope-file-browser.nvim' },
+      { 'nvim-telescope/telescope-live-grep-args.nvim' },
     },
     config = function()
       -- Telescope is a fuzzy finder that comes with a lot of different things that
@@ -58,11 +59,18 @@ return {
         --
         defaults = {
           path_display = { 'filename_first' },
+          layout_config = {
+            vertical = { width = 0.95, height = 0.95, preview_height = 0.4, mirror = true },
+          },
           -- mappings = {
           --   i = { ['<c-enter>'] = 'to_fuzzy_refine' },
           -- },
         },
-        -- pickers = {}
+        pickers = {
+          find_files = { layout_strategy = 'vertical' },
+          live_grep = { layout_strategy = 'vertical' },
+          grep_string = { layout_strategy = 'vertical' },
+        },
         extensions = {
           ['ui-select'] = {
             require('telescope.themes').get_dropdown(),
@@ -70,9 +78,22 @@ return {
         },
       }
 
+      vim.api.nvim_create_autocmd('User', {
+        pattern = 'TelescopePreviewerLoaded',
+        callback = function()
+          vim.wo.wrap = true
+        end,
+      })
+
       -- Enable Telescope extensions if they are installed
       pcall(require('telescope').load_extension, 'fzf')
       pcall(require('telescope').load_extension, 'ui-select')
+      pcall(require('telescope').load_extension, 'live_grep_args')
+
+      local live_grep = function(opts)
+        require('telescope').extensions.live_grep_args.live_grep_args(vim.tbl_extend('force', { layout_strategy = 'vertical' }, opts or {}))
+      end
+      _G.telescope_live_grep = live_grep
 
       -- See `:help telescope.builtin`
       local builtin = require 'telescope.builtin'
@@ -85,7 +106,9 @@ return {
       vim.keymap.set('n', '<leader>sH', find_files_hidden, { desc = '[S]earch Files [H]idden' })
       vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
       vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-      vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
+      vim.keymap.set('n', '<leader>sg', function()
+        live_grep()
+      end, { desc = '[S]earch by [G]rep' })
       local grep_hidden = function(opts)
         opts = opts or {}
         local excluded = {
@@ -109,7 +132,7 @@ return {
           table.insert(args, '--glob')
           table.insert(args, '!**/' .. dir .. '/**')
         end
-        builtin.live_grep(vim.tbl_extend('force', { additional_args = args, prompt_title = 'Live Grep (hidden)' }, opts))
+        live_grep(vim.tbl_extend('force', { additional_args = args, prompt_title = 'Live Grep (hidden)' }, opts))
       end
       _G.telescope_grep_hidden = grep_hidden
       vim.keymap.set('n', '<leader>sG', function()
@@ -133,7 +156,7 @@ return {
       -- It's also possible to pass additional configuration options.
       --  See `:help telescope.builtin.live_grep()` for information about particular keys
       vim.keymap.set('n', '<leader>s/', function()
-        builtin.live_grep {
+        live_grep {
           grep_open_files = true,
           prompt_title = 'Live Grep in Open Files',
         }
