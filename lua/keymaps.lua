@@ -20,6 +20,11 @@ vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' }
 
 vim.keymap.set('n', '<leader>tt', '<cmd>split | terminal<CR><cmd>startinsert<CR>', { desc = 'Open terminal split' })
 
+vim.keymap.set('n', '<leader>tq', function()
+  local qf_open = vim.fn.getqflist({ winid = 0 }).winid ~= 0
+  vim.cmd(qf_open and 'cclose' or 'copen')
+end, { desc = 'Toggle [Q]uickfix list' })
+
 -- TIP: Disable arrow keys in normal mode
 -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
 -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
