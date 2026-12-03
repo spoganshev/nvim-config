@@ -105,7 +105,65 @@ return {
       vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
       vim.keymap.set('n', '<leader>sH', find_files_hidden, { desc = '[S]earch Files [H]idden' })
       vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
-      vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
+      vim.keymap.set('n', '<leader>sw', builtin.lsp_dynamic_workspace_symbols, { desc = '[S]earch [W]orkspace symbols' })
+      vim.keymap.set('n', '<leader>so', builtin.lsp_document_symbols, { desc = '[S]earch document symbols ([O]utline)' })
+
+      local pick_symbol_kinds = function(on_done)
+        local pickers = require 'telescope.pickers'
+        local finders = require 'telescope.finders'
+        local conf = require('telescope.config').values
+        local actions = require 'telescope.actions'
+        local action_state = require 'telescope.actions.state'
+
+        local kinds = {}
+        for _, name in ipairs(vim.lsp.protocol.SymbolKind) do
+          if type(name) == 'string' then
+            table.insert(kinds, name)
+          end
+        end
+        table.sort(kinds)
+
+        pickers
+          .new(require('telescope.themes').get_dropdown { previewer = false }, {
+            prompt_title = 'Symbol kinds (<Tab> to multi-select, <CR> to confirm)',
+            finder = finders.new_table { results = kinds },
+            sorter = conf.generic_sorter {},
+            attach_mappings = function(prompt_bufnr)
+              actions.select_default:replace(function()
+                local picker = action_state.get_current_picker(prompt_bufnr)
+                local selected = {}
+                for _, entry in ipairs(picker:get_multi_selection()) do
+                  table.insert(selected, entry[1]:lower())
+                end
+                if #selected == 0 then
+                  local entry = action_state.get_selected_entry()
+                  if entry then
+                    table.insert(selected, entry[1]:lower())
+                  end
+                end
+                actions.close(prompt_bufnr)
+                if #selected > 0 then
+                  vim.schedule(function()
+                    on_done(selected)
+                  end)
+                end
+              end)
+              return true
+            end,
+          })
+          :find()
+      end
+
+      vim.keymap.set('n', '<leader>sW', function()
+        pick_symbol_kinds(function(symbols)
+          builtin.lsp_dynamic_workspace_symbols { symbols = symbols }
+        end)
+      end, { desc = '[S]earch [W]orkspace symbols by kind' })
+      vim.keymap.set('n', '<leader>sO', function()
+        pick_symbol_kinds(function(symbols)
+          builtin.lsp_document_symbols { symbols = symbols }
+        end)
+      end, { desc = '[S]earch document symbols by kind ([O]utline)' })
       vim.keymap.set('n', '<leader>sg', function()
         live_grep()
       end, { desc = '[S]earch by [G]rep' })
