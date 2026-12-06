@@ -4,6 +4,7 @@ return {
     'tpope/vim-fugitive',
     lazy = false,
     keys = {
+      { '<leader>ha', '<cmd>Gwrite<CR>', desc = 'git [a]dd current file' },
       { '<leader>hB', ':GBrowse<CR>', desc = 'git [B]rowse', silent = true },
     },
   },
