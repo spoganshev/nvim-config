@@ -10,8 +10,39 @@ return {
     'MunifTanjim/nui.nvim',
   },
   lazy = false,
+  init = function()
+    -- neo-tree's git.status returns early (without the diff against git_base) when
+    -- `git status` output is unchanged, so a new git_base shows a stale list. Fill it in.
+    local git = require 'neo-tree.git'
+    local orig_status = git.status
+    git.status = function(path, base_lookup, skip_bubbling, status_opts)
+      local status, root, over_base = orig_status(path, base_lookup, skip_bubbling, status_opts)
+      local base = root and base_lookup and base_lookup[root]
+      if base and not over_base then
+        over_base = require('neo-tree.git.diff').diff_name_status(root, base, skip_bubbling)
+        git.worktrees[root].status_diff[base] = over_base
+      end
+      return status, root, over_base
+    end
+
+    _G.neotree_git_base = function(ref)
+      vim.cmd('Neotree git_status git_base=' .. vim.fn.fnameescape(ref))
+    end
+  end,
   keys = {
     { '\\', ':Neotree toggle last<CR>', desc = 'NeoTree toggle last source', silent = true },
+    {
+      '<leader>hn',
+      function()
+        vim.ui.input({ prompt = 'Git base ref: ' }, function(ref)
+          if ref and ref ~= '' then
+            _G.neotree_git_base(ref)
+          end
+        end)
+      end,
+      desc = 'NeoTree git status against base ref',
+    },
+    { '<leader>hN', function() _G.neotree_git_base 'HEAD' end, desc = 'NeoTree git status reset base', silent = true },
   },
   opts = function()
     -- Grep inside the node under cursor (directory itself, or a file's parent dir)
