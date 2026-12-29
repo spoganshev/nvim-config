@@ -27,6 +27,15 @@ return {
 
     _G.neotree_git_base = function(ref)
       vim.cmd('Neotree git_status git_base=' .. vim.fn.fnameescape(ref))
+
+      local gs = require 'gitsigns'
+      local is_reset = ref == 'HEAD'
+      if is_reset then
+        gs.change_base(nil, true)
+      else
+        gs.change_base(ref, true)
+      end
+      gs.toggle_word_diff(not is_reset)
     end
   end,
   keys = {
